@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fortune Cookies — Prepositions of Time</title>
+<style>
+  :root {
+    --cream: #fffaf2;
+    --paper: #fffdf9;
+    --pink: #f6dce2;
+    --pink-dark: #d99eae;
+    --lavender: #e9e3f6;
+    --mint: #dcefe5;
+    --peach: #f8e4d4;
+    --ink: #65545b;
+    --muted: #927f86;
+    --gold: #d9a85f;
+    --green: #4f9872;
+    --red: #c76f79;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: "Trebuchet MS", Arial, sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(circle at 12% 15%, rgba(246,220,226,.75), transparent 25%),
+      radial-gradient(circle at 90% 80%, rgba(220,239,229,.8), transparent 26%),
+      var(--cream);
+  }
+  .app {
+    width: min(960px, 94vw);
+    margin: 0 auto;
+    padding: 28px 0 36px;
+    text-align: center;
+  }
+  header { margin-bottom: 22px; }
+  .eyebrow {
+    display: inline-block;
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: var(--lavender);
+    color: #76698e;
+    font-size: .78rem;
+    font-weight: 800;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+  }
+  h1 {
+    margin: 13px 0 7px;
+    font-family: Georgia, serif;
+    font-size: clamp(2rem, 5vw, 3.35rem);
+    font-weight: 700;
+    color: #765d68;
+  }
+  .subtitle { margin: 0; color: var(--muted); font-size: 1.03rem; }
+  .topline {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 22px auto 15px;
+    max-width: 760px;
+    color: var(--muted);
+    font-size: .92rem;
+  }
+  .progress-wrap {
+    height: 10px;
+    flex: 1;
+    max-width: 360px;
+    background: #eee6e3;
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .progress {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #d8b9e8, #efb8c5);
+    border-radius: inherit;
+    transition: width .35s ease;
+  }
+  .cookie-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: clamp(12px, 2.5vw, 24px);
+    max-width: 760px;
+    margin: 22px auto 0;
+  }
+  .cookie-tile {
+    min-height: 132px;
+    border: 1px solid rgba(217,168,95,.28);
+    border-radius: 22px;
+    background: rgba(255,255,255,.62);
+    box-shadow: 0 7px 18px rgba(130,100,100,.08);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    cursor: pointer;
+    transition: transform .18s ease, box-shadow .18s ease, opacity .2s ease;
+    color: var(--ink);
+    font: inherit;
+  }
+  .cookie-tile:hover:not(:disabled) {
+    transform: translateY(-5px) rotate(-2deg);
+    box-shadow: 0 12px 22px rgba(130,100,100,.14);
+  }
+  .cookie-tile:focus-visible, button:focus-visible {
+    outline: 3px solid #a88acb;
+    outline-offset: 3px;
+  }
+  .cookie-tile:disabled { cursor: default; }
+  .cookie-art {
+    position: relative;
+    width: 82px;
+    height: 68px;
+    display: grid;
+    place-items: center;
+    font-size: 57px;
+    filter: drop-shadow(0 5px 3px rgba(116,82,48,.16));
+  }
+  .cookie-number { font-weight: 800; color: #9b8188; font-size: .9rem; }
+  .cookie-tile.done { background: #f1f7f1; border-color: #c6dfce; opacity: .82; }
+  .cookie-tile.done .cookie-art { filter: grayscale(.25); }
+  .done-mark { color: var(--green); font-size: .75rem; font-weight: 800; }
+  .hint { margin: 20px 0 0; color: var(--muted); font-size: .9rem; }
+
+  .question-panel {
+    display: none;
+    max-width: 700px;
+    margin: 20px auto 0;
+    padding: clamp(20px, 4vw, 34px);
+    border: 1px solid #f0dce0;
+    border-radius: 28px;
+    background: rgba(255,255,255,.82);
+    box-shadow: 0 14px 35px rgba(130,100,100,.11);
+  }
+  .question-panel.show { display: block; animation: panelIn .35s ease both; }
+  @keyframes panelIn { from { opacity: 0; transform: translateY(12px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+  .cookie-stage {
+    height: 150px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .fortune-cookie {
+    position: relative;
+    width: 180px;
+    height: 110px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .cookie-half {
+    position: absolute;
+    width: 90px;
+    height: 66px;
+    background: linear-gradient(145deg, #f7d99d, #dba65d);
+    border: 2px solid #c58e4c;
+    box-shadow: inset 0 5px 8px rgba(255,255,255,.45), 0 6px 10px rgba(125,86,42,.14);
+    transition: transform .7s cubic-bezier(.2,.8,.2,1);
+  }
+  .cookie-half.left {
+    left: 16px;
+    border-radius: 80% 18% 65% 30%;
+    transform: rotate(12deg);
+  }
+  .cookie-half.right {
+    right: 16px;
+    border-radius: 18% 80% 30% 65%;
+    transform: rotate(-12deg);
+  }
+  .fortune-paper {
+    position: absolute;
+    z-index: 0;
+    width: 118px;
+    min-height: 58px;
+    padding: 9px 5px;
+    background: #fffef8;
+    border: 1px solid #e8d9b9;
+    box-shadow: 0 3px 8px rgba(100,80,60,.12);
+    color: #9a7b69;
+    font-family: Georgia, serif;
+    font-size: .78rem;
+    opacity: 0;
+    transform: translateY(22px) scale(.75);
+    transition: opacity .45s .25s ease, transform .55s .2s ease;
+  }
+  .fortune-cookie.crack .cookie-half.left { transform: translate(-40px,-12px) rotate(-28deg); }
+  .fortune-cookie.crack .cookie-half.right { transform: translate(40px,-12px) rotate(28deg); }
+  .fortune-cookie.crack .fortune-paper { opacity: 1; transform: translateY(-4px) scale(1); }
+  .question-tag {
+    display: inline-block;
+    padding: 6px 12px;
+    background: var(--lavender);
+    color: #796b91;
+    border-radius: 99px;
+    font-size: .78rem;
+    font-weight: 800;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+  h2 { font-family: Georgia, serif; font-size: clamp(1.35rem, 3vw, 1.8rem); color: #765d68; margin: 14px 0 22px; }
+  .answers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .answer-btn {
+    min-height: 54px;
+    border: 2px solid #eadde2;
+    border-radius: 16px;
+    background: #fff9fb;
+    color: #725f67;
+    font: 800 1.1rem inherit;
+    font-size: 1.08rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: .18s ease;
+  }
+  .answer-btn:hover:not(:disabled) { background: #f8edf1; border-color: #d9b4c0; transform: translateY(-2px); }
+  .answer-btn:disabled { cursor: default; opacity: .9; }
+  .answer-btn.correct { background: #e5f3e9; border-color: #9ac9a8; color: #397653; }
+  .answer-btn.wrong { background: #fbeaec; border-color: #e3a7ae; color: #a34f5b; }
+  .feedback {
+    min-height: 52px;
+    margin: 18px 0 4px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    font-weight: 700;
+    line-height: 1.45;
+  }
+  .feedback:empty { display: none; }
+  .feedback.good { background: #eaf5ed; color: #397653; }
+  .feedback.bad { background: #fff0f0; color: #a34f5b; }
+  .panel-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  .action-btn {
+    border: 0;
+    border-radius: 99px;
+    padding: 12px 21px;
+    background: #d9c9eb;
+    color: #5f5274;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform .18s ease, filter .18s ease;
+  }
+  .action-btn:hover { transform: translateY(-2px); filter: brightness(.98); }
+  .action-btn.secondary { background: #f4e6e9; color: #896975; }
+  .completion {
+    display: none;
+    max-width: 650px;
+    margin: 30px auto;
+    padding: 35px 24px;
+    background: rgba(255,255,255,.85);
+    border: 1px solid #eadde2;
+    border-radius: 28px;
+    box-shadow: 0 14px 35px rgba(130,100,100,.1);
+  }
+  .completion.show { display: block; animation: panelIn .35s ease both; }
+  .completion .big { font-size: 3.5rem; }
+  .completion h2 { margin-bottom: 8px; }
+  .score { font-size: 1.3rem; font-weight: 800; color: #8a7180; }
+  .hidden { display: none !important; }
+  footer { margin-top: 30px; color: #a18e94; font-size: .78rem; }
+  @media (max-width: 620px) {
+    .cookie-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 420px; }
+    .cookie-tile { min-height: 112px; }
+    .topline { flex-wrap: wrap; justify-content: center; }
+    .progress-wrap { order: 3; flex-basis: 100%; max-width: none; }
+    .answers { grid-template-columns: 1fr; }
+    .answer-btn { min-height: 48px; }
+  }
+</style>
+</head>
+<body>
+<main class="app">
+  <header>
+    <span class="eyebrow">A little grammar adventure</span>
+    <h1>Fortune Cookies</h1>
+    <p class="subtitle">Prepositions of Time · Choose a cookie and discover your question!</p>
+  </header>
+
+  <section id="game">
+    <div class="topline">
+      <span id="progressText">0 of 10 cookies opened</span>
+      <div class="progress-wrap" aria-label="Game progress"><div class="progress" id="progressBar"></div></div>
+      <span id="scoreText">⭐ Score: 0</span>
+    </div>
+
+    <section id="selection">
+      <div class="cookie-grid" id="cookieGrid" aria-label="Choose a fortune cookie"></div>
+      <p class="hint">✨ Choose any cookie. Each one hides a different question!</p>
+    </section>
+
+    <section class="question-panel" id="questionPanel" aria-live="polite">
+      <div class="cookie-stage">
+        <div class="fortune-cookie" id="fortuneCookie" aria-hidden="true">
+          <div class="fortune-paper">A little<br>grammar tip!</div>
+          <div class="cookie-half left"></div>
+          <div class="cookie-half right"></div>
+        </div>
+      </div>
+      <span class="question-tag" id="questionNumber">Cookie 1 · Question 1</span>
+      <h2 id="questionText"></h2>
+      <div class="answers" id="answers"></div>
+      <div class="feedback" id="feedback" role="status"></div>
+      <div class="panel-actions">
+        <button class="action-btn secondary" id="backBtn" type="button">← Back to cookies</button>
+        <button class="action-btn hidden" id="nextBtn" type="button">Choose another cookie →</button>
+      </div>
+    </section>
+
+    <section class="completion" id="completion">
+      <div class="big">🎉</div>
+      <h2>Well done!</h2>
+      <p class="subtitle">You've opened all the fortune cookies.</p>
+      <p class="score" id="finalScore"></p>
+      <button class="action-btn" id="restartBtn" type="button">Play again ↻</button>
+    </section>
+  </section>
+  <footer>Keep practising — little steps make great progress!</footer>
+</main>
+
+<script>
+  // Edit the questions here if you want to use a different set.
+  const questions = [
+    {
+      question: "I usually get up ___ 7 o'clock.",
+      options: ["in", "on", "at"],
+      answer: "at",
+      explanation: "Use AT with an exact time: at 7 o'clock."
+    },
+    {
+      question: "Our English lesson is ___ Monday.",
+      options: ["at", "on", "in"],
+      answer: "on",
+      explanation: "Use ON with days of the week: on Monday."
+    },
+    {
+      question: "My birthday is ___ July.",
+      options: ["in", "at", "on"],
+      answer: "in",
+      explanation: "Use IN with months: in July."
+    },
+    {
+      question: "We often see stars ___ night.",
+      options: ["on", "in", "at"],
+      answer: "at",
+      explanation: "The fixed expression is AT night."
+    },
+    {
+      question: "The school trip is ___ 15 May.",
+      options: ["in", "on", "at"],
+      answer: "on",
+      explanation: "Use ON with specific dates: on 15 May."
+    },
+    {
+      question: "It often snows ___ winter.",
+      options: ["at", "on", "in"],
+      answer: "in",
+      explanation: "Use IN with seasons: in winter."
+    },
+    {
+      question: "My family has dinner ___ the evening.",
+      options: ["in", "on", "at"],
+      answer: "in",
+      explanation: "Use IN with parts of the day: in the evening."
+    },
+    {
+      question: "The film starts ___ noon.",
+      options: ["on", "at", "in"],
+      answer: "at",
+      explanation: "Use AT with noon and midnight: at noon."
+    },
+    {
+      question: "We don't go to school ___ Sundays.",
+      options: ["in", "at", "on"],
+      answer: "on",
+      explanation: "Use ON with days: on Sundays."
+    },
+    {
+      question: "My parents got married ___ 2010.",
+      options: ["at", "in", "on"],
+      answer: "in",
+      explanation: "Use IN with years: in 2010."
+    }
+  ];
+
+  const opened = new Set();
+  const answeredCorrectly = new Set();
+  let currentIndex = null;
+  let score = 0;
+
+  const grid = document.getElementById("cookieGrid");
+  const selection = document.getElementById("selection");
+  const panel = document.getElementById("questionPanel");
+  const completion = document.getElementById("completion");
+  const cookie = document.getElementById("fortuneCookie");
+  const questionText = document.getElementById("questionText");
+  const answers = document.getElementById("answers");
+  const feedback = document.getElementById("feedback");
+  const nextBtn = document.getElementById("nextBtn");
+
+  function renderCookies() {
+    grid.innerHTML = "";
+    questions.forEach((q, index) => {
+      const isDone = opened.has(index);
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "cookie-tile" + (isDone ? " done" : "");
+      button.disabled = isDone;
+      button.setAttribute("aria-label", `Cookie ${index + 1}${isDone ? ", already opened" : ", open question"}`);
+      button.innerHTML = `
+        <span class="cookie-art" aria-hidden="true">${isDone ? "🍪" : "🥠"}</span>
+        <span class="cookie-number">COOKIE ${index + 1}</span>
+        ${isDone ? '<span class="done-mark">✓ OPENED</span>' : ""}
+      `;
+      button.addEventListener("click", () => openCookie(index));
+      grid.appendChild(button);
+    });
+    updateProgress();
+  }
+
+  function updateProgress() {
+    document.getElementById("progressText").textContent = `${opened.size} of 10 cookies opened`;
+    document.getElementById("progressBar").style.width = `${opened.size * 10}%`;
+    document.getElementById("scoreText").textContent = `⭐ Score: ${score}`;
+  }
+
+  function openCookie(index) {
+    currentIndex = index;
+    selection.classList.add("hidden");
+    completion.classList.remove("show");
+    panel.classList.add("show");
+    cookie.classList.remove("crack");
+    feedback.textContent = "";
+    feedback.className = "feedback";
+    nextBtn.classList.add("hidden");
+
+    const item = questions[index];
+    document.getElementById("questionNumber").textContent = `Cookie ${index + 1} · Question ${index + 1}`;
+    questionText.textContent = item.question;
+    answers.innerHTML = "";
+
+    item.options.forEach(option => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "answer-btn";
+      btn.textContent = option;
+      btn.addEventListener("click", () => checkAnswer(option, btn));
+      answers.appendChild(btn);
+    });
+
+    // Allow the cookie to render closed before starting its crack animation.
+    window.setTimeout(() => cookie.classList.add("crack"), 100);
+  }
+
+  function checkAnswer(choice, selectedButton) {
+    if (opened.has(currentIndex)) return;
+
+    const item = questions[currentIndex];
+    const allButtons = [...answers.querySelectorAll("button")];
+    allButtons.forEach(btn => {
+      btn.disabled = true;
+      if (btn.textContent === item.answer) btn.classList.add("correct");
+    });
+
+    opened.add(currentIndex);
+    if (choice === item.answer) {
+      score++;
+      answeredCorrectly.add(currentIndex);
+      feedback.textContent = `✓ Correct! ${item.explanation}`;
+      feedback.classList.add("good");
+    } else {
+      selectedButton.classList.add("wrong");
+      feedback.textContent = `Not quite! The correct answer is "${item.answer}". ${item.explanation}`;
+      feedback.classList.add("bad");
+    }
+
+    updateProgress();
+    nextBtn.classList.remove("hidden");
+    renderCookies();
+  }
+
+  function backToCookies() {
+    panel.classList.remove("show");
+    selection.classList.remove("hidden");
+    renderCookies();
+
+    if (opened.size === questions.length) {
+      selection.classList.add("hidden");
+      completion.classList.add("show");
+      document.getElementById("finalScore").textContent =
+        `Your score: ${score} / 10`;
+    }
+  }
+
+  document.getElementById("backBtn").addEventListener("click", backToCookies);
+  nextBtn.addEventListener("click", backToCookies);
+
+  document.getElementById("restartBtn").addEventListener("click", () => {
+    opened.clear();
+    answeredCorrectly.clear();
+    score = 0;
+    currentIndex = null;
+    completion.classList.remove("show");
+    panel.classList.remove("show");
+    selection.classList.remove("hidden");
+    renderCookies();
+  });
+
+  renderCookies();
+</script>
+</body>
+</html>
